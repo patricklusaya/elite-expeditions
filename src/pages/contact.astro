@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import EnquiryForm from '../components/EnquiryForm.astro'
+import Icon from '../components/Icon.astro'
+import { SITE, whatsappLink } from '../config/site'
+const ways = [
+  { icon: 'whatsapp', label: 'WhatsApp', value: SITE.phoneDisplay, href: whatsappLink('Hello Elite Kilimanjaro Expedition!'), ext: true },
+  { icon: 'mail', label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
+  { icon: 'phone', label: 'Phone', value: SITE.phoneDisplay, href: `tel:${SITE.phoneHref}` },
+  { icon: 'pin', label: 'Office', value: SITE.address },
+] as const
+---
+<Base title="Contact Us" description="Talk to Elite Kilimanjaro Expedition about your climb. WhatsApp, email or phone. We reply within 24 hours." footerCta={false}>
+  <PageHero eyebrow="Contact" title="Let's *talk*" text="Questions about routes, dates, fitness or prices? Message us. A real person from our Moshi team will reply, usually within a few hours." photo="machameCamp" crumbs={[{ href: '/contact', label: 'Contact' }]} short />
+  <section class="wrap grid gap-12 py-24 sm:py-32 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <ul class="divide-y divide-line border-y border-line">
+        {ways.map((w, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            {'href' in w ? (
+              <a href={w.href} target={'ext' in w ? '_blank' : undefined} rel={'ext' in w ? 'noopener' : undefined} class="group flex items-center gap-5 py-6">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-line transition group-hover:bg-ink group-hover:text-paper"><Icon name={w.icon} size={20} /></span>
+                <span><span class="block text-xs font-semibold uppercase tracking-[0.18em] text-smoke">{w.label}</span><span class="mt-1 block break-all font-medium">{w.value}</span></span>
+              </a>
+            ) : (
+              <div class="flex items-center gap-5 py-6">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-line"><Icon name={w.icon} size={20} /></span>
+                <span><span class="block text-xs font-semibold uppercase tracking-[0.18em] text-smoke">{w.label}</span><span class="mt-1 block font-medium">{w.value}</span></span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8 text-sm text-smoke">{SITE.hours}. It is <span class="font-semibold text-ink" data-clock={SITE.timezone}>--:--</span> in Moshi right now.</p>
+    </div>
+    <div class="rounded-[1.6rem] bg-bone p-6 sm:p-10 lg:col-span-8" data-reveal>
+      <p class="display text-[clamp(2.2rem,4vw,3.4rem)] leading-none">Send us a <em>message</em></p>
+      <p class="mb-8 mt-3 text-smoke">Tell us what you have in mind. No obligation.</p>
+      <EnquiryForm subject="New message from the contact page" />
+    </div>
+  </section>
+</Base>

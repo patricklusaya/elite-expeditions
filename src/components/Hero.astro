@@ -1,0 +1,112 @@
+---
+import Photo from './Photo.astro'
+import Icon from './Icon.astro'
+import Button from './Button.astro'
+import { TOURS } from '../data/tours'
+import { MONTHS } from '../data/months'
+import type { PhotoKey } from '../data/photos'
+
+const slides: { photo: PhotoKey; pos?: string; eyebrow: string; title: string; text: string }[] = [
+  {
+    photo: 'uhuruPeak',
+    pos: '50% 22%',
+    eyebrow: 'Moshi · Tanzania · 5,895 m',
+    title: 'Stand on the <em>Roof of Africa</em>',
+    text: 'Private, expertly guided Kilimanjaro climbs on every major route, from the first briefing to the summit certificate.',
+  },
+  {
+    photo: 'lavaTower',
+    pos: '50% 48%',
+    eyebrow: 'Lava Tower · 4,630 m',
+    title: 'Climb high, <em>sleep low</em>',
+    text: 'Itineraries designed around acclimatisation, so you have the best possible chance of reaching Uhuru Peak.',
+  },
+  {
+    photo: 'machameCamp',
+    pos: '50% 62%',
+    eyebrow: 'Machame Camp · 2,835 m',
+    title: 'Walk above <em>the clouds</em>',
+    text: 'Rainforest to arctic summit in a single week: five climate zones and one unforgettable walk.',
+  },
+  {
+    photo: 'certificates',
+    pos: '50% 40%',
+    eyebrow: 'Mweka Gate · Summit day +1',
+    title: 'Every step, <em>together</em>',
+    text: 'Local guides, a caring crew and a certificate with your name on it. We are with you all the way.',
+  },
+]
+---
+<section data-hero data-interval="7000" class="relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-ink text-paper" aria-roledescription="carousel" aria-label="Highlights">
+  {slides.map((s, k) => (
+    <div class:list={['hero-slide absolute inset-0', k === 0 && 'is-active']} aria-hidden={k !== 0 ? 'true' : 'false'} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${slides.length}`}>
+      <div class="absolute inset-0 overflow-hidden">
+        <Photo photo={s.photo} pos={s.pos} eager={k === 0} sizes="100vw" widths={[640, 960, 1280, 1600, 1920, 2400]} class="hero-img block h-full w-full" imgClass="[filter:grayscale(1)_contrast(1.08)_brightness(.92)]" />
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/45"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent"></div>
+      <div class="wrap relative flex h-full flex-col justify-end pb-44 sm:pb-48 lg:pb-52">
+        <div class="hero-copy max-w-4xl">
+          <p class="eyebrow mb-6 text-white/75">{s.eyebrow}</p>
+          {k === 0
+            ? <h1 class="display text-[clamp(3.2rem,9.5vw,8.5rem)]" set:html={s.title} />
+            : <p class="display text-[clamp(3.2rem,9.5vw,8.5rem)]" set:html={s.title} />}
+          <p class="mt-6 max-w-xl text-lg text-white/75 sm:text-xl">{s.text}</p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <Button href="/plan" variant="light">Plan my climb</Button>
+            <a href="/kilimanjaro" class="btn btn-plain text-paper ring-1 ring-white/30 hover:bg-white/10">Explore routes</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  ))}
+
+  <!-- controls -->
+  <div class="wrap absolute inset-x-0 bottom-24 z-10 flex items-end justify-between gap-6 sm:bottom-28 lg:bottom-32">
+    <div class="flex flex-1 gap-3 sm:max-w-md">
+      {slides.map((_, k) => (
+        <button type="button" class:list={['hero-dot group flex-1 pt-3 text-left', k === 0 && 'is-active']} aria-label={`Show slide ${k + 1}`}>
+          <span class="mb-2 block text-[0.7rem] font-semibold tracking-[0.2em] text-white/55 transition group-hover:text-white group-[.is-active]:text-white">{String(k + 1).padStart(2, '0')}</span>
+          <span class="block h-px w-full bg-white/25"><span class="bar block h-px w-full bg-white"></span></span>
+        </button>
+      ))}
+    </div>
+    <div class="hidden items-center gap-3 sm:flex">
+      <button type="button" data-hero-prev class="grid h-12 w-12 place-items-center rounded-full ring-1 ring-white/30 transition hover:bg-paper hover:text-ink" aria-label="Previous slide"><Icon name="arrow-left" size={18} /></button>
+      <button type="button" data-hero-next class="grid h-12 w-12 place-items-center rounded-full ring-1 ring-white/30 transition hover:bg-paper hover:text-ink" aria-label="Next slide"><Icon name="arrow" size={18} /></button>
+    </div>
+  </div>
+
+</section>
+
+<!-- Quick planner: submits to /plan with the choices pre-filled -->
+<div class="wrap relative z-20 -mt-16 sm:-mt-20">
+  <form action="/plan" method="get" class="grid gap-px overflow-hidden rounded-3xl bg-line shadow-[0_40px_90px_-30px_rgb(0_0_0/0.45)] ring-1 ring-line sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_auto]" data-reveal>
+    <label class="flex flex-col gap-1 bg-paper px-6 py-4">
+      <span class="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-smoke">Route</span>
+      <select name="route" class="-ml-1 bg-transparent py-1 text-base font-medium focus:outline-none">
+        <option value="">Help me choose</option>
+        {TOURS.map((t) => <option value={t.slug}>{t.name} · {t.days} days</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 bg-paper px-6 py-4">
+      <span class="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-smoke">When</span>
+      <select name="month" class="-ml-1 bg-transparent py-1 text-base font-medium focus:outline-none">
+        <option value="">I'm flexible</option>
+        {MONTHS.map((m) => <option value={m.name}>{m.name}</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 bg-paper px-6 py-4">
+      <span class="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-smoke">Climbers</span>
+      <select name="climbers" class="-ml-1 bg-transparent py-1 text-base font-medium focus:outline-none">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map((n) => <option value={n} selected={n === 2}>{n} {n === 1 ? 'climber' : 'climbers'}</option>)}
+      </select>
+    </label>
+    <div class="flex items-center bg-paper p-3 sm:col-span-2 lg:col-span-1">
+      <button type="submit" class="btn btn-dark w-full lg:w-auto">
+        <span>Get my price</span>
+        <span class="btn-ico"><Icon name="arrow" size={16} stroke={1.8} /></span>
+      </button>
+    </div>
+  </form>
+</div>

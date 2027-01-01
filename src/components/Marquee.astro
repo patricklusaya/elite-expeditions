@@ -1,0 +1,14 @@
+---
+interface Props { items: string[]; tone?: 'dark' | 'light' }
+const { items, tone = 'dark' } = Astro.props
+const row = [...items, ...items]
+---
+<div class:list={['relative overflow-hidden border-y py-6', tone === 'dark' ? 'border-line-inv bg-ink text-paper' : 'border-line bg-paper text-ink']} aria-hidden="true">
+  <div class="flex w-max animate-marquee gap-10 whitespace-nowrap motion-reduce:animate-none">
+    {row.map((t) => (
+      <span class="flex items-center gap-10 font-display text-[clamp(2rem,4vw,3.4rem)] italic leading-none">
+        {t}<span class="inline-block h-2 w-2 rotate-45 bg-current opacity-50"></span>
+      </span>
+    ))}
+  </div>
+</div>

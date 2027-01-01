@@ -1,0 +1,280 @@
+---
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import Heading from '../../components/Heading.astro'
+import ElevationProfile from '../../components/ElevationProfile.astro'
+import Gallery from '../../components/Gallery.astro'
+import EnquiryForm from '../../components/EnquiryForm.astro'
+import FaqList from '../../components/FaqList.astro'
+import RouteCard from '../../components/RouteCard.astro'
+import Button from '../../components/Button.astro'
+import Icon from '../../components/Icon.astro'
+import { TOURS, getTour, priceTable, GROUP_SIZES, INCLUDED, EXCLUDED, GOOD_TO_KNOW, usd } from '../../data/tours'
+import { place } from '../../data/places'
+import { FAQ } from '../../data/faq'
+import { whatsappLink } from '../../config/site'
+
+export function getStaticPaths() {
+  return TOURS.map((t) => ({ params: { slug: t.slug } }))
+}
+const t = getTour(Astro.params.slug!)!
+const prices = priceTable(t)
+const others = TOURS.filter((x) => x.slug !== t.slug).slice(0, 3)
+const short = t.name.replace(' Route', '')
+const facts = [
+  { icon: 'clock', label: 'Duration', value: `${t.days} days` },
+  { icon: 'route', label: 'Distance', value: `${t.distanceKm} km` },
+  { icon: 'gauge', label: 'Difficulty', value: t.difficultyLabel },
+  { icon: 'star', label: 'Success rate', value: `~${t.successRate}%` },
+  { icon: 'tent', label: 'Sleep in', value: t.accommodation },
+] as const
+const details = [
+  ['Starts at', place(t.startGate).name],
+  ['Descends via', `${t.descent} route`],
+  ['Approach', `${t.approach} side`],
+  ['Also possible in', t.dayRange],
+  ['Accommodation', t.accommodation === 'Huts' ? 'Mountain huts (bunks)' : 'Mountain tents'],
+  ['Group', 'Private, any size'],
+]
+const jump = [
+  ['overview', 'Overview'],
+  ['itinerary', 'Itinerary'],
+  ['profile', 'Elevation'],
+  ['gallery', 'Gallery'],
+  ['prices', 'Prices'],
+  ['inclusions', 'Inclusions'],
+  ['faq', 'FAQ'],
+  ['book', 'Book'],
+]
+const faqs = FAQ.filter((f) => /experience|altitude|sleep|guide|water|cold|insurance/i.test(f.q))
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: `${t.name}: ${t.days}-day Kilimanjaro climb`,
+  description: t.summary,
+  touristType: 'Trekking',
+  itinerary: {
+    '@type': 'ItemList',
+    itemListElement: t.itinerary.map((d) => ({ '@type': 'ListItem', position: d.day, name: `Day ${d.day}: ${d.title}`, description: d.description })),
+  },
+  offers: { '@type': 'Offer', price: t.priceFrom, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: new URL(`/kilimanjaro/${t.slug}`, Astro.site).toString() },
+}
+---
+<Base title={`${t.name}: ${t.days}-Day Kilimanjaro Climb`} description={`${t.summary} ${t.days} days, from ${usd(t.priceFrom)} per person, all-inclusive.`} jsonLd={ld}>
+  <PageHero eyebrow={t.nickname} title={`${short} *route*`} text={t.tagline} photo={t.cover} crumbs={[{ href: '/kilimanjaro', label: 'Kilimanjaro' }, { href: `/kilimanjaro/${t.slug}`, label: t.name }]}>
+    <div class="mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" data-reveal style="--d:4">
+      <dl class="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3 lg:flex lg:gap-10">
+        {facts.map((f) => (
+          <div>
+            <dt class="flex items-center gap-1.5 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white/55"><Icon name={f.icon} size={13} stroke={2} />{f.label}</dt>
+            <dd class="mt-1 text-lg font-medium">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="mr-3">
+          <p class="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white/55">From, per person</p>
+          <p class="display text-5xl leading-none">{usd(t.priceFrom)}</p>
+        </div>
+        <Button href="#book" variant="light">Request a quote</Button>
+      </div>
+    </div>
+  </PageHero>
+
+  <!-- Jump nav -->
+  <nav data-jumpnav class="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-lg" aria-label="On this page">
+    <div class="wrap scroll-x flex items-center gap-1 overflow-x-auto py-3">
+      {jump.map(([id, label]) => (
+        <a href={`#${id}`} class="shrink-0 rounded-full px-4 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-smoke transition hover:text-ink aria-[current]:bg-ink aria-[current]:text-paper">{label}</a>
+      ))}
+    </div>
+  </nav>
+
+  <!-- Overview -->
+  <section id="overview" class="wrap grid gap-16 py-24 sm:py-28 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <p class="eyebrow mb-6 text-smoke" data-reveal>Overview</p>
+      <Heading text={t.summary.split(/[,.]/)[0] + '.'} class="text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1.04]" />
+      <div class="prose-e mt-8 text-lg text-smoke" data-reveal style="--d:2">
+        {t.intro.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="mt-12 grid gap-8 sm:grid-cols-2" data-reveal style="--d:3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em]">Why choose it</p>
+          <ul class="mt-4 space-y-3">{t.pros.map((p) => <li class="flex gap-3 text-smoke"><Icon name="check" size={18} stroke={2} class="mt-0.5 shrink-0 text-ink" />{p}</li>)}</ul>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em]">Worth knowing</p>
+          <ul class="mt-4 space-y-3">{t.cons.map((p) => <li class="flex gap-3 text-smoke"><Icon name="minus" size={18} stroke={2} class="mt-0.5 shrink-0 text-ink" />{p}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+    <aside class="lg:col-span-5">
+      <div class="rounded-[1.6rem] bg-bone p-8 lg:sticky lg:top-24" data-reveal>
+        <dl class="divide-y divide-line">
+          {details.map(([k, v]) => (
+            <div class="flex justify-between gap-6 py-3.5 text-sm"><dt class="text-smoke">{k}</dt><dd class="text-right font-semibold">{v}</dd></div>
+          ))}
+        </dl>
+        <p class="mt-8 text-xs font-semibold uppercase tracking-[0.18em]">Highlights</p>
+        <ol class="mt-4 space-y-3">
+          {t.highlights.map((h, i) => <li class="flex items-baseline gap-4"><span class="text-xs font-semibold text-smoke">{String(i + 1).padStart(2, '0')}</span><span class="display text-2xl leading-tight">{h}</span></li>)}
+        </ol>
+        <p class="mt-8 text-xs font-semibold uppercase tracking-[0.18em]">Best for</p>
+        <ul class="mt-3 flex flex-wrap gap-2">{t.bestFor.map((b) => <li class="chip bg-paper normal-case tracking-normal">{b}</li>)}</ul>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Itinerary -->
+  <section id="itinerary" class="bg-ink py-24 text-paper sm:py-28">
+    <div class="wrap grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow mb-6 text-white/55" data-reveal>Day by day</p>
+          <Heading text={`${t.days} days on *the mountain*`} class="text-[clamp(2.6rem,5vw,4.4rem)]" />
+          <p class="mt-6 max-w-sm text-white/65" data-reveal style="--d:2">Plus two nights in Moshi, before and after. Add a rest day, a safari or Zanzibar: every climb is private, so the plan bends to you.</p>
+          <a href={whatsappLink(`Hello, I have a question about the ${t.name} itinerary.`)} target="_blank" rel="noopener" class="link-u mt-8 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em]" data-reveal style="--d:3"><Icon name="whatsapp" size={18} />Ask on WhatsApp</a>
+        </div>
+      </div>
+      <ol class="border-t border-line-inv lg:col-span-8">
+        <li class="border-b border-line-inv py-6 text-white/60" data-reveal>
+          <p class="flex items-baseline gap-5"><span class="w-14 shrink-0 text-xs font-semibold uppercase tracking-[0.18em]">Arrive</span><span>Airport pick-up at Kilimanjaro International, hotel in Moshi, gear check and briefing with your lead guide.</span></p>
+        </li>
+        {t.itinerary.map((d) => {
+          const sleep = place(d.path[d.path.length - 1])
+          const high = Math.max(...d.path.map((id) => place(id).alt))
+          return (
+            <li class="border-b border-line-inv" data-reveal>
+              <details class="acc group" open={d.day === 1} name="itinerary">
+                <summary class="flex items-center justify-between gap-6 py-6">
+                  <span class="flex items-baseline gap-5">
+                    <span class="w-14 shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-white/50">Day {d.day}</span>
+                    <span class="display text-[clamp(1.6rem,3vw,2.3rem)] leading-tight">{d.title}</span>
+                  </span>
+                  <span class="acc-ico grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ring-line-inv"><Icon name="plus" size={16} /></span>
+                </summary>
+                <div class="pb-8 pl-[4.75rem]">
+                  <p class="max-w-2xl text-white/70">{d.description}</p>
+                  <dl class="mt-6 flex flex-wrap gap-x-10 gap-y-3 text-sm">
+                    <div><dt class="text-white/45">Walking</dt><dd class="mt-0.5 font-medium">{d.hours}</dd></div>
+                    <div><dt class="text-white/45">Distance</dt><dd class="mt-0.5 font-medium">~{d.distanceKm} km</dd></div>
+                    <div><dt class="text-white/45">Highest point</dt><dd class="mt-0.5 font-medium">{high.toLocaleString('en-US')} m</dd></div>
+                    <div><dt class="text-white/45">{d.day === t.days ? 'Finish' : 'Overnight'}</dt><dd class="mt-0.5 font-medium">{sleep.name} · {sleep.alt.toLocaleString('en-US')} m</dd></div>
+                    <div><dt class="text-white/45">Meals</dt><dd class="mt-0.5 font-medium">{d.day === t.days ? 'Breakfast, lunch' : 'Breakfast, lunch, dinner'}</dd></div>
+                  </dl>
+                </div>
+              </details>
+            </li>
+          )
+        })}
+        <li class="py-6 text-white/60" data-reveal>
+          <p class="flex items-baseline gap-5"><span class="w-14 shrink-0 text-xs font-semibold uppercase tracking-[0.18em]">Depart</span><span>A hot shower, a celebration dinner and a well-earned night in Moshi, then your airport transfer or onward safari.</span></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Profile -->
+  <section id="profile" class="wrap py-24 sm:py-28">
+    <SectionHead eyebrow="Elevation profile" title="Climb high, *sleep low*" align="split" text={`About ${t.distanceKm} km in total, from ${place(t.startGate).alt.toLocaleString('en-US')} m at the gate to 5,895 m at Uhuru Peak.`} />
+    <div class="mt-14"><ElevationProfile route={t} /></div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="bg-bone py-24 sm:py-28">
+    <div class="wrap">
+      <SectionHead eyebrow="Gallery" title="On the *trail*" />
+      <div class="mt-14"><Gallery photos={t.gallery} layout="row" /></div>
+    </div>
+  </section>
+
+  <!-- Good to know + Prices -->
+  <section id="prices" class="wrap py-24 sm:py-28">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {GOOD_TO_KNOW.map((g, i) => (
+        <div class="rounded-[1.4rem] ring-1 ring-line p-6" data-reveal style={`--d:${i}`}>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em]">{g.label}</p>
+          <p class="mt-3 text-sm text-smoke">{g.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="mt-24 grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHead eyebrow="Prices 2027" title="Clear, *all-inclusive*" text="Per person in US dollars for a private climb. The bigger your group, the lower the price per person." />
+      </div>
+      <div class="lg:col-span-8" data-reveal>
+        <div class="overflow-hidden rounded-[1.6rem] ring-1 ring-line">
+          <table class="w-full text-left">
+            <caption class="sr-only">{t.name} price per person by group size</caption>
+            <tbody>
+              {GROUP_SIZES.map((g, i) => (
+                <tr class:list={['border-b border-line last:border-0', i === 1 && 'bg-ink text-paper']}>
+                  <th class="px-6 py-5 font-medium sm:px-8">{g}{i === 1 && <span class="ml-3 rounded-full bg-paper px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-ink">Most booked</span>}</th>
+                  <td class="px-6 py-5 text-right sm:px-8"><span class="display text-3xl">{usd(prices[i])}</span><span class:list={['ml-1 text-xs', i === 1 ? 'text-white/60' : 'text-smoke']}>pp</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-sm text-smoke">Solo climbers pay a higher rate because guide and crew costs are shared by fewer people. Extra days on the mountain, private toilets and gear rental can be added. Children under 16 pay reduced park fees.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inclusions -->
+  <section id="inclusions" class="bg-bone py-24 sm:py-28">
+    <div class="wrap grid gap-12 lg:grid-cols-2">
+      <div data-reveal>
+        <p class="eyebrow text-smoke">What's included</p>
+        <ul class="mt-8 divide-y divide-line border-y border-line">
+          {INCLUDED.map((x) => <li class="flex gap-4 py-4"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-paper"><Icon name="check" size={13} stroke={2.4} /></span>{x}</li>)}
+        </ul>
+      </div>
+      <div data-reveal style="--d:2">
+        <p class="eyebrow text-smoke">Not included</p>
+        <ul class="mt-8 divide-y divide-line border-y border-line">
+          {EXCLUDED.map((x) => <li class="flex gap-4 py-4 text-smoke"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ring-1 ring-line text-ink"><Icon name="x" size={13} stroke={2.4} /></span>{x}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="wrap grid gap-14 py-24 sm:py-28 lg:grid-cols-12">
+    <div class="lg:col-span-4"><SectionHead eyebrow="FAQ" title="Before *you go*" /></div>
+    <div class="lg:col-span-8"><FaqList items={faqs} /></div>
+  </section>
+
+  <!-- Book -->
+  <section id="book" class="bg-bone py-24 sm:py-28">
+    <div class="wrap grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="rounded-[1.6rem] bg-ink p-8 text-paper lg:sticky lg:top-24">
+          <p class="eyebrow text-white/55">Book this climb</p>
+          <p class="display mt-5 text-5xl leading-none">{short} · {t.days} days</p>
+          <p class="mt-3 text-white/65">From <strong class="text-paper">{usd(t.priceFrom)}</strong> per person, all-inclusive.</p>
+          <ul class="mt-8 space-y-3 text-sm text-white/75">
+            {['Free, tailored quote within 24 hours', 'Private climb on your dates', 'Secure your place with a deposit'].map((x) => <li class="flex gap-3"><Icon name="check" size={16} stroke={2} class="mt-0.5 shrink-0" />{x}</li>)}
+          </ul>
+          <a href={whatsappLink(`Hello, I am interested in the ${t.name} (${t.days} days).`)} target="_blank" rel="noopener" class="btn btn-light mt-10 w-full justify-between"><span>Ask on WhatsApp</span><span class="btn-ico"><Icon name="whatsapp" size={16} /></span></a>
+        </div>
+      </div>
+      <div class="rounded-[1.6rem] bg-paper p-6 ring-1 ring-line sm:p-10 lg:col-span-8" data-reveal>
+        <p class="display text-[clamp(2.2rem,4vw,3.4rem)] leading-none">Request your <em>free quote</em></p>
+        <p class="mb-8 mt-3 text-smoke">Tell us a little about your plans. There's no obligation.</p>
+        <EnquiryForm route={t.slug} subject={`Quote request: ${t.name} (${t.days} days)`} />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-24 sm:py-28">
+    <SectionHead eyebrow="Keep exploring" title="Other *routes*" align="split">
+      <a href="/kilimanjaro#compare" class="link-u inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em]">Compare all routes <Icon name="arrow" size={16} /></a>
+    </SectionHead>
+    <div class="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {others.map((o, i) => <RouteCard tour={o} index={i} />)}
+    </div>
+  </section>
+</Base>

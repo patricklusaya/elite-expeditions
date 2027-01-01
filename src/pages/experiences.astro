@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import SectionHead from '../components/SectionHead.astro'
+import Button from '../components/Button.astro'
+import Icon from '../components/Icon.astro'
+import { EXPERIENCES } from '../data/experiences'
+import { whatsappLink } from '../config/site'
+const combos = [
+  { title: 'Climb + Safari', days: '10–12 days', text: 'Machame or Lemosho, a rest day at the hot springs, then three days in Tarangire and the Ngorongoro Crater.' },
+  { title: 'Climb + Zanzibar', days: '12–14 days', text: 'Summit Kilimanjaro, then fly to the coast for white sand, Stone Town and well-earned rest.' },
+  { title: 'The Grand Tanzania', days: '16+ days', text: 'Mount Meru to acclimatise, Kilimanjaro, the Serengeti and Zanzibar. The journey of a lifetime.' },
+]
+---
+<Base title="Safaris, Zanzibar & Day Trips" description="Extend your Kilimanjaro climb with a Serengeti or Ngorongoro safari, a Zanzibar beach escape, Mount Meru, Materuni Waterfalls or the Kikuletwa hot springs.">
+  <PageHero eyebrow="Before & after the climb" title="More *Tanzania*" text="Kilimanjaro is the highlight, but it doesn't have to be the whole story. Add a safari, a beach or a day with a local family, all planned by the same team." photo="arrivalBus" crumbs={[{ href: '/experiences', label: 'Experiences' }]} short />
+
+  <section class="wrap py-24 sm:py-32">
+    <SectionHead eyebrow="Add-ons" title="Day trips, safaris | & *beaches*" align="split" text="Prices depend on season, group size and accommodation, so we quote each one with your climb. Just ask." />
+    <div class="mt-16 grid gap-px overflow-hidden rounded-[1.6rem] bg-line ring-1 ring-line md:grid-cols-2 lg:grid-cols-3">
+      {EXPERIENCES.map((e, i) => (
+        <article id={e.slug} class="group flex scroll-mt-28 flex-col justify-between gap-12 bg-paper p-8 transition-colors duration-500 hover:bg-ink hover:text-paper sm:p-10" data-reveal style={`--d:${i % 3}`}>
+          <div class="flex items-center justify-between">
+            <span class="chip border-current/20">{e.kind}</span>
+            <span class="text-sm text-smoke group-hover:text-white/60">{e.duration}</span>
+          </div>
+          <div>
+            <h3 class="display text-[2.4rem] leading-[1.02]">{e.title}</h3>
+            <p class="mt-4 text-smoke group-hover:text-white/70">{e.summary}</p>
+            <ul class="mt-6 space-y-2 text-sm">
+              {e.points.map((p) => <li class="flex gap-3"><Icon name="check" size={16} stroke={2} class="mt-0.5 shrink-0" />{p}</li>)}
+            </ul>
+            <a href={whatsappLink(`Hello, I would like to add "${e.title}" to my trip.`)} target="_blank" rel="noopener" class="mt-8 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em]">Ask about this <Icon name="arrow" size={16} class="transition-transform duration-500 group-hover:translate-x-1" /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-ink py-24 text-paper sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="Popular combinations" title="One trip, *one team*" tone="light" align="split" text="Most of our climbers add something. These are the combinations we plan most often." />
+      <div class="mt-16 grid gap-6 lg:grid-cols-3">
+        {combos.map((c, i) => (
+          <div class="flex flex-col justify-between gap-10 rounded-[1.6rem] p-8 ring-1 ring-line-inv sm:p-10" data-reveal style={`--d:${i}`}>
+            <span class="display text-7xl leading-none text-white/20">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <p class="text-sm font-semibold text-white/55">{c.days}</p>
+              <h3 class="display mt-2 text-[2.4rem] leading-none">{c.title}</h3>
+              <p class="mt-4 text-white/65">{c.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="mt-12" data-reveal><Button href="/plan" variant="light">Plan my trip</Button></div>
+    </div>
+  </section>
+</Base>

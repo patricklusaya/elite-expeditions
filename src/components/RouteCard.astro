@@ -1,0 +1,61 @@
+---
+import Photo from './Photo.astro'
+import Icon from './Icon.astro'
+import { usd, type Tour } from '../data/tours'
+import { sparkline } from '../lib/profile'
+
+interface Props {
+  tour: Tour
+  index?: number
+  class?: string
+  size?: 'md' | 'lg'
+}
+const { tour: t, index = 0, class: cls = '', size = 'md' } = Astro.props
+---
+<article class:list={['group relative flex flex-col', cls]} data-reveal style={`--d:${index % 3}`}>
+  <a href={`/kilimanjaro/${t.slug}`} class="absolute inset-0 z-10" aria-label={`${t.name}: ${t.days} days, from ${usd(t.priceFrom)} per person`}></a>
+  <div class:list={['mono zoom relative overflow-hidden rounded-[1.6rem] bg-ink-2', size === 'lg' ? 'aspect-[4/5] lg:aspect-[5/6]' : 'aspect-[4/5]']}>
+    <Photo photo={t.cover} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" widths={[420, 640, 860, 1100]} />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/20"></div>
+    <div class="absolute inset-x-0 top-0 flex items-start justify-between p-5">
+      <span class="chip border-white/30 bg-black/30 text-paper backdrop-blur-md">
+        <Icon name="clock" size={13} stroke={2} />{t.days} days
+      </span>
+      {t.featured && <span class="chip border-transparent bg-paper text-ink">Popular</span>}
+    </div>
+    <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-paper">
+      <div>
+        <p class="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-white/70">From</p>
+        <p class="display text-[2.4rem] leading-none">{usd(t.priceFrom)}<span class="ml-1 font-sans text-xs font-medium tracking-normal text-white/70">pp</span></p>
+      </div>
+      <svg viewBox="0 0 120 36" class="h-9 w-28 overflow-visible text-white/80" aria-hidden="true">
+        <path d={sparkline(t)} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </div>
+  </div>
+  <div class="flex flex-1 flex-col pt-6">
+    <div class="flex items-baseline justify-between gap-4">
+      <h3 class="display text-[2rem] leading-none">{t.name.replace(' Route', '')}<span class="text-smoke"> route</span></h3>
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ring-line transition duration-500 group-hover:-rotate-45 group-hover:bg-ink group-hover:text-paper">
+        <Icon name="arrow" size={16} stroke={1.8} />
+      </span>
+    </div>
+    <p class="mt-3 text-[0.98rem] text-smoke">{t.tagline}</p>
+    <dl class="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4 text-sm">
+      <div>
+        <dt class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-smoke">Difficulty</dt>
+        <dd class="mt-1.5 flex gap-1" aria-label={`${t.difficulty} of 5`}>
+          {[1, 2, 3, 4, 5].map((n) => <span class:list={['h-1.5 w-3.5 rounded-full', n <= t.difficulty ? 'bg-ink' : 'bg-line']}></span>)}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-smoke">Success</dt>
+        <dd class="mt-0.5 font-semibold">~{t.successRate}%</dd>
+      </div>
+      <div>
+        <dt class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-smoke">Sleep</dt>
+        <dd class="mt-0.5 font-semibold">{t.accommodation}</dd>
+      </div>
+    </dl>
+  </div>
+</article>

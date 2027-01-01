@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro'
+import PageHero from '../../components/PageHero.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import RouteCard from '../../components/RouteCard.astro'
+import RouteFinder from '../../components/RouteFinder.astro'
+import MonthPicker from '../../components/MonthPicker.astro'
+import FaqList from '../../components/FaqList.astro'
+import Button from '../../components/Button.astro'
+import Icon from '../../components/Icon.astro'
+import { TOURS, usd } from '../../data/tours'
+import { ZONES } from '../../data/places'
+import { FAQ } from '../../data/faq'
+
+const cols = [
+  { key: 'days', label: 'Days' },
+  { key: 'distance', label: 'Distance' },
+  { key: 'difficulty', label: 'Difficulty' },
+  { key: 'success', label: 'Success' },
+  { key: 'scenery', label: 'Scenery' },
+  { key: 'traffic', label: 'Crowds' },
+  { key: 'sleep', label: 'Sleep' },
+  { key: 'price', label: 'From' },
+]
+const faqs = FAQ.filter((f) => /route|days|success|time of year|altitude/i.test(f.q))
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: TOURS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/kilimanjaro/${t.slug}`, Astro.site).toString(), name: t.name })),
+}
+---
+<Base title="Kilimanjaro Climbs & Routes" description="Compare every Kilimanjaro route: Machame, Lemosho, Northern Circuit, Marangu, Rongai and Umbwe. Days, difficulty, success rates and prices, plus a route finder and the best months to climb." jsonLd={itemList}>
+  <PageHero
+    eyebrow="Kilimanjaro · 5,895 m"
+    title="Six routes to *Uhuru Peak*"
+    text="Every route reaches the same summit, but each gets there differently. Compare them side by side, or let our route finder choose for you."
+    photo="uhuruPeak"
+    pos="50% 25%"
+    crumbs={[{ href: '/kilimanjaro', label: 'Kilimanjaro' }]}
+  >
+    <div class="mt-10 flex flex-wrap gap-3" data-reveal style="--d:4">
+      <Button href="#finder" variant="light">Find my route</Button>
+      <a href="#compare" class="btn btn-plain text-paper ring-1 ring-white/30 hover:bg-white/10">Compare routes</a>
+    </div>
+  </PageHero>
+
+  <section class="wrap py-24 sm:py-32">
+    <SectionHead eyebrow="All routes" title="Pick your *character*" align="split" text="Prices are per person for a private climb of two, including park fees, two hotel nights in Moshi and airport transfers." />
+    <div class="mt-16 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {TOURS.map((t, i) => <RouteCard tour={t} index={i} />)}
+    </div>
+  </section>
+
+  <!-- Comparison table -->
+  <section id="compare" class="bg-bone py-24 sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="At a glance" title="Compare *side by side*" />
+      <div class="scroll-x mt-14 overflow-x-auto rounded-[1.6rem] bg-paper ring-1 ring-line" data-reveal>
+        <table class="w-full min-w-[920px] text-left text-sm">
+          <thead>
+            <tr class="border-b border-line text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-smoke">
+              <th class="sticky left-0 bg-paper px-6 py-5">Route</th>
+              {cols.map((c) => <th class="px-4 py-5">{c.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {TOURS.map((t) => (
+              <tr class="group border-b border-line last:border-0 hover:bg-bone">
+                <th class="sticky left-0 bg-paper px-6 py-5 group-hover:bg-bone">
+                  <a href={`/kilimanjaro/${t.slug}`} class="link-u display text-2xl font-normal">{t.name.replace(' Route', '')}</a>
+                </th>
+                <td class="px-4 py-5 font-semibold">{t.dayRange}</td>
+                <td class="px-4 py-5">{t.distanceKm} km</td>
+                <td class="px-4 py-5">
+                  <span class="flex gap-1" aria-label={`${t.difficulty} of 5`}>{[1, 2, 3, 4, 5].map((n) => <span class:list={['h-1.5 w-4 rounded-full', n <= t.difficulty ? 'bg-ink' : 'bg-line']}></span>)}</span>
+                  <span class="mt-1.5 block text-xs text-smoke">{t.difficultyLabel}</span>
+                </td>
+                <td class="px-4 py-5 font-semibold">~{t.successRate}%</td>
+                <td class="px-4 py-5"><span class="flex gap-1" aria-label={`${t.scenery} of 5`}>{[1, 2, 3, 4, 5].map((n) => <span class:list={['h-1.5 w-4 rounded-full', n <= t.scenery ? 'bg-ink' : 'bg-line']}></span>)}</span></td>
+                <td class="px-4 py-5"><span class="flex gap-1" aria-label={`${t.traffic} of 5`}>{[1, 2, 3, 4, 5].map((n) => <span class:list={['h-1.5 w-4 rounded-full', n <= t.traffic ? 'bg-ink' : 'bg-line']}></span>)}</span></td>
+                <td class="px-4 py-5">{t.accommodation}</td>
+                <td class="px-4 py-5 font-semibold">{usd(t.priceFrom)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-xs text-smoke">Success rates are industry estimates for the recommended itinerary length. Crowds: more bars means busier.</p>
+    </div>
+  </section>
+
+  <!-- Finder -->
+  <section id="finder" class="wrap py-24 sm:py-32">
+    <SectionHead eyebrow="Route finder" title="Not sure? *Let us match you*" align="split" text="Answer three quick questions and we will suggest the route that best fits your time, experience and priorities." />
+    <div class="mt-14"><RouteFinder /></div>
+  </section>
+
+  <!-- Best time -->
+  <section id="best-time" class="bg-bone py-24 sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="When to go" title="The best time | to *climb*" align="split" text="The driest months are late June to October and January to early March. Tap a month for the detail." />
+      <div class="mt-16"><MonthPicker /></div>
+    </div>
+  </section>
+
+  <!-- Zones -->
+  <section class="bg-ink py-24 text-paper sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="Five worlds in a week" title="From rainforest | to *arctic summit*" tone="light" align="split" text="Climbing Kilimanjaro is like walking from the equator to the pole. Each zone has its own plants, weather and challenges." />
+      <ol class="mt-16 grid gap-px overflow-hidden rounded-[1.6rem] bg-line-inv ring-1 ring-line-inv md:grid-cols-5">
+        {[...ZONES].reverse().map((z, i) => (
+          <li class="group flex flex-col justify-between gap-10 bg-ink p-7 transition-colors duration-500 hover:bg-ink-3 md:min-h-[360px]" data-reveal style={`--d:${i}`}>
+            <div class="flex items-center justify-between text-xs font-semibold tracking-[0.18em] text-white/45">
+              <span>{z.from.toLocaleString('en-US')}–{z.to.toLocaleString('en-US')} m</span>
+              <Icon name={i === 0 ? 'star' : i === 4 ? 'sun' : 'mountain'} size={16} />
+            </div>
+            <div>
+              <h3 class="display text-[2rem] leading-tight">{z.name}</h3>
+              <p class="mt-1 text-sm font-semibold text-white/70">{z.temp}</p>
+              <p class="mt-3 text-sm text-white/60">{z.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap grid gap-14 py-24 sm:py-32 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <SectionHead eyebrow="Route questions" title="Good to *know*" />
+      <div class="mt-8" data-reveal><Button href="/faq" variant="dark">All FAQs</Button></div>
+    </div>
+    <div class="lg:col-span-8"><FaqList items={faqs} /></div>
+  </section>
+</Base>

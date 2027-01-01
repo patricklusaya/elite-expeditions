@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro'
+import Photo from '../components/Photo.astro'
+import Button from '../components/Button.astro'
+---
+<Base title="Page not found" noindex footerCta={false}>
+  <section class="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink text-paper">
+    <div class="absolute inset-0 -z-10">
+      <Photo photo="machameCamp" eager sizes="100vw" class="block h-full w-full" imgClass="[filter:grayscale(1)_brightness(.6)]" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/30"></div>
+    </div>
+    <div class="wrap pb-24">
+      <p class="eyebrow text-white/60">Error 404</p>
+      <h1 class="display mt-6 text-[clamp(3.5rem,11vw,9rem)]">Lost in <em>the clouds</em></h1>
+      <p class="mt-6 max-w-lg text-lg text-white/70">This page doesn't exist, or it has moved. Let's get you back on the trail.</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Button href="/" variant="light">Back to home</Button>
+        <a href="/kilimanjaro" class="btn btn-plain text-paper ring-1 ring-white/30 hover:bg-white/10">See the routes</a>
+      </div>
+    </div>
+  </section>
+</Base>

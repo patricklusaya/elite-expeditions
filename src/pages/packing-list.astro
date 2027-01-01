@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import SectionHead from '../components/SectionHead.astro'
+import Button from '../components/Button.astro'
+const groups = [
+  { title: 'Clothing', items: ['Base layers, top and bottom (merino or synthetic)', 'Warm fleece or soft-shell jacket', 'Insulated down jacket for summit night', 'Waterproof, breathable jacket and trousers', 'Trekking trousers (2 pairs) and shorts', 'Hiking socks (4–5 pairs) and liner socks', 'Warm hat, sun hat and buff', 'Liner gloves and insulated mittens'] },
+  { title: 'Footwear', items: ['Broken-in, waterproof hiking boots', 'Camp shoes or sandals', 'Gaiters for scree and mud'] },
+  { title: 'Sleeping', items: ['Sleeping bag rated to −10°C or colder', 'Sleeping bag liner (optional, adds warmth)', 'Small travel pillow'] },
+  { title: 'Gear', items: ['Daypack, 30–35 litres, with rain cover', 'Duffel bag for porters (max 15 kg)', 'Trekking poles', 'Headlamp with spare batteries', 'Water bladder or bottles (3 litres total)', 'Sunglasses with UV protection'] },
+  { title: 'Health', items: ['Personal medication and a small first-aid kit', 'Altitude medication, if prescribed by your doctor', 'Sunscreen (SPF 50) and lip balm', 'Hand sanitiser, wet wipes and toilet paper', 'Water purification tablets'] },
+  { title: 'Documents', items: ['Passport (valid 6+ months) and visa', 'Travel insurance covering trekking to 6,000 m', 'Yellow fever certificate if arriving from a risk country', 'Cash in US dollars for tips'] },
+]
+---
+<Base title="Kilimanjaro Packing List" description="The complete Kilimanjaro packing list: clothing, footwear, sleeping gear, equipment, health items and documents, plus what you can rent in Moshi.">
+  <PageHero eyebrow="Prepare" title="The *packing* list" text="Pack light, layer well and keep your feet happy. Everything marked here can also be rented in Moshi." photo="lavaTowerSign" crumbs={[{ href: '/packing-list', label: 'Packing list' }]} short />
+  <section class="wrap py-24 sm:py-32">
+    <SectionHead eyebrow="Checklist" title="Everything you *need*" align="split" text="Tick things off as you go. Your boxes are saved on this device only." />
+    <div class="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-packing>
+      {groups.map((g, gi) => (
+        <fieldset class="rounded-[1.6rem] p-8 ring-1 ring-line" data-reveal style={`--d:${gi % 3}`}>
+          <legend class="display float-left w-full text-[2.2rem] leading-none">{g.title}</legend>
+          <ul class="clear-both space-y-1 pt-6">
+            {g.items.map((it, i) => (
+              <li>
+                <label class="group flex cursor-pointer gap-3 rounded-lg py-2">
+                  <input type="checkbox" class="peer sr-only" data-key={`${gi}-${i}`} />
+                  <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md ring-1 ring-line transition peer-checked:bg-ink peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ink">
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 text-paper" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                  </span>
+                  <span class="text-[0.95rem] transition peer-checked:text-smoke peer-checked:line-through">{it}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))}
+    </div>
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-[1.6rem] bg-ink p-8 text-paper sm:p-10" data-reveal>
+      <p class="display max-w-xl text-3xl leading-tight">Missing something? Rent quality gear in Moshi. We will have it <em>waiting for you.</em></p>
+      <Button href="/plan" variant="light">Plan my climb</Button>
+    </div>
+  </section>
+  <script>
+    const KEY = 'eke-packing'
+    const saved: Record<string, boolean> = JSON.parse(localStorage.getItem(KEY) || '{}')
+    document.querySelectorAll<HTMLInputElement>('[data-packing] input[data-key]').forEach((cb) => {
+      cb.checked = !!saved[cb.dataset.key!]
+      cb.addEventListener('change', () => {
+        saved[cb.dataset.key!] = cb.checked
+        localStorage.setItem(KEY, JSON.stringify(saved))
+      })
+    })
+  </script>
+</Base>

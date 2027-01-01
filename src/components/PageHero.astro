@@ -1,0 +1,27 @@
+---
+import Photo from './Photo.astro'
+import Heading from './Heading.astro'
+import type { PhotoKey } from '../data/photos'
+interface Props { eyebrow: string; title: string; text?: string; photo: PhotoKey; pos?: string; crumbs?: { href: string; label: string }[]; short?: boolean }
+const { eyebrow, title, text, photo, pos, crumbs = [], short = false } = Astro.props
+const ld = crumbs.length ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ href: '/', label: 'Home' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: new URL(c.href, Astro.site).toString() })) } : null
+---
+<section class:list={['relative isolate flex overflow-hidden bg-ink text-paper', short ? 'min-h-[68svh]' : 'min-h-[86svh]']}>
+  <div class="absolute inset-0 -z-10">
+    <Photo photo={photo} pos={pos} eager sizes="100vw" widths={[640, 960, 1280, 1600, 1920, 2400]} class="block h-full w-full" imgClass="animate-[kenburns_14s_var(--ease-soft)_both] [filter:grayscale(1)_contrast(1.08)_brightness(.9)]" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/50"></div>
+  </div>
+  <div class="wrap flex flex-col justify-end pb-16 pt-36 sm:pb-20">
+    {crumbs.length > 0 && (
+      <nav aria-label="Breadcrumb" class="mb-8 text-xs font-medium uppercase tracking-[0.18em] text-white/60">
+        <a href="/" class="hover:text-white">Home</a>
+        {crumbs.map((c, i) => <><span class="mx-2">/</span>{i === crumbs.length - 1 ? <span class="text-white" aria-current="page">{c.label}</span> : <a href={c.href} class="hover:text-white">{c.label}</a>}</>)}
+      </nav>
+    )}
+    <p class="eyebrow mb-6 text-white/70" data-reveal>{eyebrow}</p>
+    <Heading as="h1" text={title} class="max-w-5xl text-[clamp(3rem,8.5vw,7.5rem)]" />
+    {text && <p class="mt-6 max-w-2xl text-lg text-white/75 sm:text-xl" data-reveal style="--d:3">{text}</p>}
+    <slot />
+  </div>
+  {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+</section>

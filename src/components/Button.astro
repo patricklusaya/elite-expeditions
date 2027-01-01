@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro'
+interface Props {
+  href?: string
+  variant?: 'dark' | 'light' | 'line'
+  type?: 'button' | 'submit'
+  icon?: 'arrow' | 'whatsapp' | 'arrow-up-right'
+  class?: string
+  external?: boolean
+  [key: string]: unknown
+}
+const { href, variant = 'dark', type = 'button', icon = 'arrow', class: cls = '', external = false, ...rest } = Astro.props
+const VARIANT = { dark: 'btn-dark', light: 'btn-light', line: 'btn-line' } as const
+const classes = ['btn', VARIANT[variant], cls]
+const ext = external ? { target: '_blank', rel: 'noopener' } : {}
+---
+{href ? (
+  <a href={href} class:list={classes} {...ext} {...rest}>
+    <span><slot /></span>
+    <span class="btn-ico"><Icon name={icon} size={16} stroke={1.8} /></span>
+  </a>
+) : (
+  <button type={type} class:list={classes} {...rest}>
+    <span><slot /></span>
+    <span class="btn-ico"><Icon name={icon} size={16} stroke={1.8} /></span>
+  </button>
+)}

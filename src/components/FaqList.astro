@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro'
+interface Props { items: { q: string; a: string }[]; schema?: boolean }
+const { items, schema = false } = Astro.props
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+---
+<div class="border-t border-current/15">
+  {items.map((f, i) => (
+    <details class="acc group border-b border-current/15" name="faq">
+      <summary class="flex items-center justify-between gap-6 py-6 text-left">
+        <span class="flex items-baseline gap-5">
+          <span class="w-6 shrink-0 text-xs font-semibold opacity-45">{String(i + 1).padStart(2, '0')}</span>
+          <span class="text-lg font-medium sm:text-xl">{f.q}</span>
+        </span>
+        <span class="acc-ico grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ring-current/20"><Icon name="plus" size={16} /></span>
+      </summary>
+      <p class="max-w-3xl pb-7 pl-11 opacity-70">{f.a}</p>
+    </details>
+  ))}
+</div>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}

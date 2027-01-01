@@ -1,0 +1,211 @@
+---
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import Photo from '../components/Photo.astro'
+import Heading from '../components/Heading.astro'
+import SectionHead from '../components/SectionHead.astro'
+import Button from '../components/Button.astro'
+import Icon from '../components/Icon.astro'
+import RouteCard from '../components/RouteCard.astro'
+import Marquee from '../components/Marquee.astro'
+import MonthPicker from '../components/MonthPicker.astro'
+import Gallery from '../components/Gallery.astro'
+import FaqList from '../components/FaqList.astro'
+import { TOURS } from '../data/tours'
+import { EXPERIENCES, STEPS, WHY } from '../data/experiences'
+import { GALLERY } from '../data/photos'
+import { FAQ } from '../data/faq'
+import { SITE } from '../config/site'
+
+const stats = [
+  { value: 5895, suffix: ' m', label: 'Uhuru Peak, the highest point in Africa' },
+  { value: 6, suffix: '', label: 'Routes, guided privately on your dates' },
+  { value: 9, prefix: '5–', suffix: '', label: 'Days on the mountain, depending on route' },
+  { value: 5, suffix: '', label: 'Climate zones, from rainforest to arctic' },
+]
+const resources = [
+  { n: '01', title: 'Find your route', text: 'Three questions to match you with the right route.', href: '/kilimanjaro#finder' },
+  { n: '02', title: 'Best time to climb', text: 'Month by month: weather, crowds and our verdict.', href: '/kilimanjaro#best-time' },
+  { n: '03', title: 'The packing list', text: 'Everything you need, and what you can rent in Moshi.', href: '/packing-list' },
+  { n: '04', title: 'Questions, answered', text: 'Altitude, fitness, tipping, safety and more.', href: '/faq' },
+]
+---
+<Base title={SITE.name} description={SITE.description}>
+  <Hero />
+
+  <!-- Stats -->
+  <section class="wrap pb-8 pt-24 sm:pt-28">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+      {stats.map((s, i) => (
+        <div class="border-t border-ink pt-6" data-reveal style={`--d:${i}`}>
+          <dt class="sr-only">{s.label}</dt>
+          <dd class="display text-[clamp(3rem,6vw,5rem)] tabular-nums leading-none">
+            {s.prefix}<span data-count={s.value}>{s.value.toLocaleString('en-US')}</span>{s.suffix}
+          </dd>
+          <p class="mt-4 max-w-[16rem] text-sm text-smoke" aria-hidden="true">{s.label}</p>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- Story -->
+  <section class="wrap grid gap-16 py-24 sm:py-32 lg:grid-cols-12 lg:gap-10">
+    <div class="lg:col-span-6 lg:pr-10">
+      <p class="eyebrow mb-6 text-smoke" data-reveal>Our story</p>
+      <Heading text="Kilimanjaro is our *home mountain*" class="text-[clamp(2.8rem,6vw,5.4rem)]" />
+      <div class="mt-8 space-y-5 text-lg text-smoke" data-reveal style="--d:2">
+        <p>Elite Kilimanjaro Expedition was founded in Moshi, in the shadow of Kibo, by people who have spent their lives on its trails. We know its moods, its camps and every switchback of the Barranco Wall.</p>
+        <p>We keep things simple: private climbs, experienced local guides, a crew that is treated fairly, and itineraries paced for the summit, not for speed. From the airport pick-up to your certificate at the gate, one team looks after you.</p>
+      </div>
+      <ul class="mt-9 flex flex-wrap gap-2" data-reveal style="--d:3">
+        {['Private climbs', 'Local guides', 'All-inclusive pricing', 'Safety first'].map((c) => (
+          <li class="chip py-2"><Icon name="check" size={14} stroke={2} />{c}</li>
+        ))}
+      </ul>
+      <div class="mt-10" data-reveal style="--d:4"><Button href="/about" variant="dark">More about us</Button></div>
+    </div>
+    <div class="relative lg:col-span-6">
+      <div class="grid grid-cols-12 gap-4">
+        <div class="mono col-span-7 aspect-[3/4] overflow-hidden rounded-[1.6rem]" data-reveal="clip">
+          <Photo photo="arrivalTeam" sizes="(min-width: 1024px) 28vw, 58vw" widths={[400, 640, 900]} />
+        </div>
+        <div class="col-span-5 flex flex-col gap-4 pt-24">
+          <div class="mono aspect-[3/4] overflow-hidden rounded-[1.6rem]" data-reveal="clip" style="--d:2">
+            <Photo photo="machameGate" sizes="(min-width: 1024px) 20vw, 40vw" widths={[320, 520, 720]} />
+          </div>
+          <div class="rounded-[1.6rem] bg-ink p-6 text-paper" data-reveal style="--d:3">
+            <p class="display text-4xl leading-none"><em>Pole pole</em></p>
+            <p class="mt-2 text-sm text-white/65">“Slowly, slowly.” The first words every guide teaches, and the secret to the summit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="bg-bone py-24 sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="How it works" title="From first message | to *summit sunrise*" align="split" text="Planning Kilimanjaro should feel exciting, not complicated. Three steps, and we take care of the rest." />
+      <ol class="mt-16 grid gap-px overflow-hidden rounded-[1.6rem] bg-line ring-1 ring-line md:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <li class="group relative bg-paper p-8 transition-colors duration-500 hover:bg-ink hover:text-paper sm:p-10" data-reveal style={`--d:${i}`}>
+            <span class="display text-7xl leading-none text-ink/15 transition-colors group-hover:text-white/25">{s.n}</span>
+            <h3 class="mt-10 text-xl font-semibold">{s.title}</h3>
+            <p class="mt-3 text-smoke transition-colors group-hover:text-white/65">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-10 flex justify-center" data-reveal><Button href="/plan">Start planning, it's free</Button></div>
+    </div>
+  </section>
+
+  <!-- Routes -->
+  <section class="wrap py-24 sm:py-32">
+    <SectionHead eyebrow="Kilimanjaro routes" title="Choose your *way up*" align="split" text="Six routes, six characters. Every climb is private, fully supported and priced with park fees, hotels and transfers included.">
+      <a href="/kilimanjaro" class="link-u mt-6 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em]" data-reveal style="--d:3">Compare all routes <Icon name="arrow" size={16} /></a>
+    </SectionHead>
+    <div class="mt-16 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {TOURS.map((t, i) => <RouteCard tour={t} index={i} />)}
+    </div>
+  </section>
+
+  <Marquee items={['Machame', 'Lemosho', 'Northern Circuit', 'Marangu', 'Rongai', 'Umbwe', 'Pole pole', 'Hakuna matata']} />
+
+  <!-- Why us -->
+  <section class="bg-ink py-24 text-paper sm:py-32">
+    <div class="wrap grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow mb-6 text-white/55" data-reveal>Why climb with us</p>
+          <Heading text="The summit is the goal. *How you get there* matters." class="text-[clamp(2.6rem,5.5vw,4.8rem)]" />
+          <div class="mono mt-10 hidden aspect-[4/5] overflow-hidden rounded-[1.6rem] lg:block" data-reveal="clip">
+            <Photo photo="lavaTowerSign" sizes="40vw" widths={[480, 720, 1000]} />
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7">
+        <ul>
+          {WHY.map((w, i) => (
+            <li class="group grid grid-cols-[3rem_1fr] gap-4 border-t border-line-inv py-9 first:border-t-0 first:pt-0 sm:grid-cols-[4.5rem_1fr]" data-reveal>
+              <span class="display text-3xl text-white/35 transition-colors duration-500 group-hover:text-white">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="display text-[2.2rem] leading-tight">{w.title}</h3>
+                <p class="mt-3 max-w-lg text-white/65">{w.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-6" data-reveal><Button href="/contact" variant="light">Talk to our team</Button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Best time -->
+  <section class="wrap py-24 sm:py-32" id="best-time">
+    <SectionHead eyebrow="When to go" title="Find your *perfect month*" align="split" text="Kilimanjaro can be climbed all year. Tap a month to see the weather, crowds and our honest verdict." />
+    <div class="mt-16"><MonthPicker /></div>
+  </section>
+
+  <!-- Moments -->
+  <section class="bg-bone py-24 sm:py-32">
+    <div class="wrap">
+      <SectionHead eyebrow="Moments from the mountain" title="Real climbs, *real summits*" align="split" text="Every photo here was taken by our climbers and crew on the mountain. Tap any photo to see it larger." />
+      <div class="mt-16"><Gallery photos={GALLERY} /></div>
+    </div>
+  </section>
+
+  <!-- Experiences -->
+  <section class="py-24 sm:py-32" data-carousel>
+    <div class="wrap">
+      <SectionHead eyebrow="Before & after the climb" title="Safaris, beaches | & *day trips*" align="split" text="Pair your climb with the Serengeti, Zanzibar or a quiet day at the hot springs. We plan it all in one trip.">
+        <div class="mt-6 flex gap-3" data-reveal style="--d:3">
+          <button type="button" data-prev class="grid h-12 w-12 place-items-center rounded-full ring-1 ring-line transition hover:bg-ink hover:text-paper" aria-label="Previous"><Icon name="arrow-left" size={18} /></button>
+          <button type="button" data-next class="grid h-12 w-12 place-items-center rounded-full ring-1 ring-line transition hover:bg-ink hover:text-paper" aria-label="Next"><Icon name="arrow" size={18} /></button>
+        </div>
+      </SectionHead>
+    </div>
+    <div data-track class="scroll-x mt-16 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4" style="padding-inline: max(1.25rem, calc((100vw - 1360px) / 2 + 3rem)); scroll-padding-inline: max(1.25rem, calc((100vw - 1360px) / 2 + 3rem))">
+      {EXPERIENCES.map((e, i) => (
+        <a href={`/experiences#${e.slug}`} class="group flex w-[82vw] max-w-[380px] shrink-0 snap-start flex-col justify-between rounded-[1.6rem] bg-bone p-8 transition-colors duration-500 hover:bg-ink hover:text-paper sm:min-h-[420px]" data-reveal style={`--d:${i % 3}`}>
+          <div class="flex items-center justify-between">
+            <span class="chip border-current/20">{e.kind}</span>
+            <span class="text-sm font-medium text-smoke transition-colors group-hover:text-white/60">{e.duration}</span>
+          </div>
+          <div class="mt-20">
+            <h3 class="display text-[2.4rem] leading-[1.02]">{e.title}</h3>
+            <p class="mt-4 text-smoke transition-colors group-hover:text-white/65">{e.summary}</p>
+            <span class="mt-8 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em]">Discover <Icon name="arrow" size={16} class="transition-transform duration-500 group-hover:translate-x-1" /></span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Resources -->
+  <section class="wrap pb-24 sm:pb-32">
+    <div class="grid gap-px overflow-hidden rounded-[1.6rem] bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
+      {resources.map((r, i) => (
+        <a href={r.href} class="group flex flex-col justify-between gap-12 bg-paper p-8 transition-colors duration-500 hover:bg-ink hover:text-paper" data-reveal style={`--d:${i}`}>
+          <span class="flex items-center justify-between text-xs font-semibold tracking-[0.2em] text-smoke group-hover:text-white/50">{r.n}<Icon name="arrow-up-right" size={18} class="transition-transform duration-500 group-hover:rotate-45" /></span>
+          <span>
+            <span class="display block text-[2rem] leading-tight">{r.title}</span>
+            <span class="mt-2 block text-sm text-smoke group-hover:text-white/65">{r.text}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-bone py-24 sm:py-32">
+    <div class="wrap grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="eyebrow mb-6 text-smoke" data-reveal>Good questions</p>
+        <Heading text="Before you *book*" class="text-[clamp(2.6rem,5vw,4.4rem)]" />
+        <p class="mt-6 max-w-sm text-smoke" data-reveal style="--d:2">The questions we hear most. Can't find yours? Message us on WhatsApp and a real person will answer.</p>
+        <div class="mt-8" data-reveal style="--d:3"><Button href="/faq" variant="line" style="--btn-ico-fg: var(--color-paper)">All questions</Button></div>
+      </div>
+      <div class="lg:col-span-8"><FaqList items={FAQ.slice(0, 6)} /></div>
+    </div>
+  </section>
+</Base>

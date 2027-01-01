@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro'
+import { TOURS } from '../data/tours'
+import { SITE } from '../config/site'
+interface Props { route?: string; subject?: string; tone?: 'light' | 'dark' }
+const { route, subject = 'New climb enquiry', tone = 'light' } = Astro.props
+const hasEndpoint = !!SITE.formEndpoint
+const label = 'text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-smoke'
+---
+<div>
+  <form data-enquiry data-subject={subject} class="grid gap-4 sm:grid-cols-2" novalidate={false}>
+    <label class="flex flex-col gap-2 sm:col-span-2"><span class={label}>Route</span>
+      <select name="route" class="field">
+        <option value="Not sure yet">Not sure yet, please advise</option>
+        {TOURS.map((t) => <option value={t.name} selected={t.slug === route}>{t.name} ({t.days} days)</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-2"><span class={label}>Full name *</span><input class="field" name="name" required autocomplete="name" /></label>
+    <label class="flex flex-col gap-2"><span class={label}>Email *</span><input class="field" name="email" type="email" required autocomplete="email" /></label>
+    <label class="flex flex-col gap-2"><span class={label}>Phone / WhatsApp</span><input class="field" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 000 0000" /></label>
+    <label class="flex flex-col gap-2"><span class={label}>Country</span><input class="field" name="country" autocomplete="country-name" /></label>
+    <label class="flex flex-col gap-2"><span class={label}>Preferred dates</span><input class="field" name="dates" placeholder="e.g. mid-August 2027" /></label>
+    <label class="flex flex-col gap-2"><span class={label}>Climbers</span><input class="field" name="climbers" type="number" min="1" max="40" value="2" /></label>
+    <label class="flex flex-col gap-2 sm:col-span-2"><span class={label}>Message</span><textarea class="field min-h-32" name="message" rows="4" placeholder="Fitness, dietary needs, add-ons like safari or Zanzibar…"></textarea></label>
+    {!hasEndpoint && (
+      <fieldset class="flex flex-wrap items-center gap-2 sm:col-span-2">
+        <legend class={`${label} mb-2`}>Send via</legend>
+        <label class="tile chip cursor-pointer px-4 py-2"><input type="radio" name="_via" value="whatsapp" checked class="sr-only" /><Icon name="whatsapp" size={14} />WhatsApp</label>
+        <label class="tile chip cursor-pointer px-4 py-2"><input type="radio" name="_via" value="email" class="sr-only" /><Icon name="mail" size={14} />Email</label>
+      </fieldset>
+    )}
+    <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-smoke">Free, no-obligation quote. We reply within 24 hours.</p>
+      <button type="submit" class:list={['btn', tone === 'dark' ? 'btn-light' : 'btn-dark']}><span>Request my quote</span><span class="btn-ico"><Icon name="arrow" size={16} stroke={1.8} /></span></button>
+    </div>
+    <p data-form-error hidden class="text-sm font-medium text-red-700 sm:col-span-2">Sorry, that didn't go through. Please try again, or message us on WhatsApp.</p>
+  </form>
+  <div data-form-done hidden class="plan-step rounded-2xl bg-bone p-8 text-ink">
+    <p class="display text-4xl">Asante sana, thank you.</p>
+    <p class="mt-3 text-smoke">{hasEndpoint ? 'We have your enquiry and will reply within 24 hours.' : 'Your message is ready in WhatsApp or your email app. Just press send, and we will reply within 24 hours.'}</p>
+  </div>
+</div>

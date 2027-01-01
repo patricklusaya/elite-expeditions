@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro'
+import { TOURS, usd } from '../data/tours'
+const data = TOURS.map((t) => ({ slug: t.slug, name: t.name, days: t.days, difficulty: t.difficulty, traffic: t.traffic, scenery: t.scenery, accommodation: t.accommodation, success: t.successRate, price: `from ${usd(t.priceFrom)}`, tagline: t.tagline }))
+const questions = [
+  { id: 'days', q: 'How many days can you spend on the mountain?', a: [['6', '5 to 6 days'], ['7', '7 days'], ['8', '8 days'], ['9', '9 days or more']] },
+  { id: 'exp', q: 'How would you describe your hiking experience?', a: [['new', 'New to multi-day hiking'], ['fit', 'Fit, with some trekking'], ['pro', 'Experienced at altitude']] },
+  { id: 'pref', q: 'What matters most to you?', a: [['success', 'Best chance of summiting'], ['views', 'The most scenery'], ['quiet', 'Quiet trails'], ['huts', 'Sleeping in huts, not tents']] },
+]
+---
+<div data-finder class="rounded-[2rem] bg-ink p-6 text-paper sm:p-12 lg:p-16">
+  <script type="application/json" set:html={JSON.stringify(data)} />
+  <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/50" data-finder-progress>Question 1 of 3</p>
+  {questions.map((q, k) => (
+    <div data-q={q.id} hidden={k !== 0} class="plan-step mt-6">
+      <p class="display text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02]">{q.q}</p>
+      <div class="mt-10 grid gap-3 sm:grid-cols-2">
+        {q.a.map(([v, label]) => (
+          <button type="button" data-a={v} class="group flex items-center justify-between gap-4 rounded-2xl px-6 py-5 text-left text-lg ring-1 ring-line-inv transition hover:bg-paper hover:text-ink">
+            {label}
+            <Icon name="arrow" size={18} class="transition-transform duration-500 group-hover:translate-x-1" />
+          </button>
+        ))}
+      </div>
+    </div>
+  ))}
+  <div data-finder-result hidden class="plan-step mt-6 grid gap-10 lg:grid-cols-2 lg:items-end">
+    <div>
+      <p class="eyebrow text-white/55">We recommend</p>
+      <p class="display mt-4 text-[clamp(2.8rem,6vw,5rem)]" data-r-name></p>
+      <p class="mt-4 max-w-md text-lg text-white/70" data-r-tagline></p>
+      <dl class="mt-8 flex gap-10 text-sm">
+        <div><dt class="text-white/45">Duration</dt><dd class="mt-1 text-lg font-semibold" data-r-days></dd></div>
+        <div><dt class="text-white/45">Success rate</dt><dd class="mt-1 text-lg font-semibold" data-r-success></dd></div>
+        <div><dt class="text-white/45">Price</dt><dd class="mt-1 text-lg font-semibold" data-r-price></dd></div>
+      </dl>
+    </div>
+    <div class="flex flex-col gap-4 lg:items-end">
+      <div class="flex flex-wrap gap-3">
+        <a data-r-plan href="/plan" class="btn btn-light"><span>Plan this climb</span><span class="btn-ico"><Icon name="arrow" size={16} stroke={1.8} /></span></a>
+        <a data-r-link href="/kilimanjaro" class="btn btn-plain ring-1 ring-white/30 hover:bg-white/10">See the itinerary</a>
+      </div>
+      <p class="text-sm text-white/55">Also worth a look: <a data-r-altlink href="/kilimanjaro" class="link-u text-white"><span data-r-alt></span></a> · <button type="button" data-finder-restart class="link-u text-white">Start again</button></p>
+    </div>
+  </div>
+</div>

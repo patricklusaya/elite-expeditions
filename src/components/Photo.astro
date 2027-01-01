@@ -1,0 +1,34 @@
+---
+import { Picture } from 'astro:assets'
+import { PHOTOS, type PhotoKey } from '../data/photos'
+
+interface Props {
+  photo: PhotoKey
+  sizes?: string
+  widths?: number[]
+  eager?: boolean
+  class?: string
+  imgClass?: string
+  alt?: string
+  pos?: string
+}
+const { photo, sizes = '100vw', widths = [480, 768, 1080, 1440, 1920], eager = false, class: cls = '', imgClass = '', alt, pos } = Astro.props
+const p = PHOTOS[photo]
+const w = widths.filter((x) => x <= p.src.width)
+if (!w.length) w.push(p.src.width)
+---
+<Picture
+  src={p.src}
+  alt={alt ?? p.alt}
+  formats={['avif', 'webp']}
+  widths={w}
+  sizes={sizes}
+  quality={62}
+  fallbackFormat="webp"
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding={eager ? 'sync' : 'async'}
+  pictureAttributes={{ class: cls }}
+  class:list={['h-full w-full object-cover', imgClass]}
+  style={`object-position:${pos ?? p.pos ?? '50% 50%'}`}
+/>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro'
+import PageHero from '../components/PageHero.astro'
+import FaqList from '../components/FaqList.astro'
+import Button from '../components/Button.astro'
+import { FAQ } from '../data/faq'
+import { whatsappLink } from '../config/site'
+const extra = [
+  { q: 'How do I book and pay?', a: 'Send us your dates through the planner, WhatsApp or email. We confirm the itinerary and price, and a deposit secures your climb. The balance is due before the climb. We will explain the payment options when we confirm.' },
+  { q: 'How much should I tip the crew?', a: 'Tipping is customary on Kilimanjaro and an important part of crew income. We share a clear, fair guideline per crew member before you travel, and the tip is handed over at a small ceremony after the climb.' },
+  { q: 'Can I rent gear in Moshi?', a: 'Yes. Sleeping bags, down jackets, trekking poles, gaiters and more can be rented at good quality. Tell us what you need when you book and it will be waiting at the hotel.' },
+]
+const items = [...FAQ, ...extra]
+---
+<Base title="Kilimanjaro FAQ" description="Answers to the most common Kilimanjaro questions: routes, days, best time, cost, success rates, altitude sickness, tipping, gear and more.">
+  <PageHero eyebrow="FAQ" title="Questions, *answered*" text="Everything climbers ask us before they book. If yours isn't here, just ask." photo="lavaTower" crumbs={[{ href: '/faq', label: 'FAQ' }]} short />
+  <section class="wrap grid gap-14 py-24 sm:py-32 lg:grid-cols-12">
+    <aside class="lg:col-span-4">
+      <div class="rounded-[1.6rem] bg-ink p-8 text-paper lg:sticky lg:top-28" data-reveal>
+        <p class="display text-4xl leading-tight">Still <em>wondering?</em></p>
+        <p class="mt-3 text-white/65">A real person from our team will answer, usually within a few hours.</p>
+        <div class="mt-8"><Button href={whatsappLink('Hello, I have a question about Kilimanjaro.')} variant="light" icon="whatsapp" external>Ask on WhatsApp</Button></div>
+      </div>
+    </aside>
+    <div class="lg:col-span-8"><FaqList items={items} schema /></div>
+  </section>
+</Base>

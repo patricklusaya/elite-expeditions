@@ -1,0 +1,29 @@
+{
+  "name": "elite-kilimanjaro-expedition",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter-tight": "^6.0.3",
+    "@fontsource/instrument-serif": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "6.4.8",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "typescript": "latest"
+  },
+  "overrides": {
+    "vite": "7.3.8"
+  }
+}

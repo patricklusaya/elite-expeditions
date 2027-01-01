@@ -1,0 +1,43 @@
+---
+import { MONTHS } from '../data/months'
+const max = Math.max(...MONTHS.map((m) => m.rain))
+const tone: Record<string, string> = { Excellent: 'bg-ink', Good: 'bg-ink/60', Fair: 'bg-ink/30', Wet: 'bg-ink/12' }
+---
+<div data-months class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+  <script type="application/json" set:html={JSON.stringify(MONTHS)} />
+  <div class="lg:col-span-7">
+    <div class="flex h-64 items-end gap-1.5 sm:gap-2.5" role="group" aria-label="Choose a month">
+      {MONTHS.map((m, k) => (
+        <button type="button" data-m={k} aria-pressed="false" class="group flex h-full flex-1 flex-col items-center justify-end gap-3 focus:outline-none" aria-label={`${m.name}: ${m.verdict}`}>
+          <span class="relative flex w-full flex-1 items-end">
+            <span
+              class:list={['block w-full rounded-t-full transition-all duration-500 group-hover:opacity-100 group-[.is-on]:!bg-ink group-[.is-on]:ring-4 group-[.is-on]:ring-ink/10', tone[m.verdict]]}
+              style={`height:${Math.max(8, (m.rain / max) * 100)}%`}
+            ></span>
+          </span>
+          <span class="text-[0.7rem] font-semibold uppercase tracking-wider text-smoke transition group-hover:text-ink group-[.is-on]:text-ink">{m.short}</span>
+        </button>
+      ))}
+    </div>
+    <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-smoke">
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-ink"></span>Excellent</span>
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-ink/60"></span>Good</span>
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-ink/30"></span>Fair</span>
+      <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-ink/12 ring-1 ring-line"></span>Wet season</span>
+      <span>Bar height: approximate monthly rainfall</span>
+    </div>
+  </div>
+  <div class="lg:col-span-5">
+    <div data-mo-card class="rounded-[1.6rem] bg-ink p-8 text-paper sm:p-10">
+      <p class="eyebrow text-white/55">Climbing in</p>
+      <p class="display mt-4 text-[3.4rem]" data-mo-name>July</p>
+      <p class="mt-1 inline-flex rounded-full bg-paper px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink" data-mo-verdict>Excellent</p>
+      <p class="mt-6 text-white/75" data-mo-note></p>
+      <dl class="mt-8 grid grid-cols-3 gap-4 border-t border-line-inv pt-6 text-sm">
+        <div><dt class="text-white/45">Weather</dt><dd class="mt-1" data-mo-temp></dd></div>
+        <div><dt class="text-white/45">Crowds</dt><dd class="mt-1" data-mo-crowds></dd></div>
+        <div><dt class="text-white/45">Rainfall</dt><dd class="mt-1" data-mo-rain></dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
