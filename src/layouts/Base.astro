@@ -18,7 +18,8 @@ interface Props {
   noindex?: boolean
 }
 const { title, description = SITE.description, image = '/og-image.jpg', headerTone = 'light', footerCta = true, jsonLd, noindex = false } = Astro.props
-const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site)
+const cleanPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1') || '/'
+const canonical = new URL(cleanPath, Astro.site)
 const fullTitle = title === SITE.name ? `${SITE.name}: Guided Kilimanjaro Climbs` : `${title} | ${SITE.name}`
 const ogImage = new URL(image, Astro.site)
 

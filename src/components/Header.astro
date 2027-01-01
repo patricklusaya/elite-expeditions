@@ -11,7 +11,7 @@ interface Props {
   tone?: 'light' | 'dark'
 }
 const { tone = 'light' } = Astro.props
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/'
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'))
 ---
 <header
